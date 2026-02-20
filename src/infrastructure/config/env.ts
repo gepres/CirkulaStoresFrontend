@@ -1,0 +1,6 @@
+import Config from 'react-native-config';
+
+export const ENV = {
+  APP_ENV: Config.APP_ENV ?? 'development',
+  API_BASE_URL: Config.API_BASE_URL ?? 'http://10.0.2.2:5050',
+};
