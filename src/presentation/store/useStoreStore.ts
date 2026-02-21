@@ -11,7 +11,7 @@ const repository = new StoreRepository();
 const getStoresUseCase = new GetStoresUseCase(repository);
 
 // Forma del estado global de tiendas
-interface StoreState {
+interface State {
   stores: Store[];
   isLoading: boolean;
   error: string | null;
@@ -19,7 +19,7 @@ interface StoreState {
   clearError: () => void;
 }
 
-export const useStoreStore = create<StoreState>(set => ({
+export const useStoreStore = create<State>(set => ({
   stores: [],
   isLoading: false,
   error: null,
