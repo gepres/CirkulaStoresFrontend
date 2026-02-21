@@ -13,6 +13,7 @@ import StoreCard from '../components/StoreCard';
 import ErrorView from '../components/ErrorView';
 import {Store} from '../../domain/entities/Store';
 import useLocation from '../store/useLocation';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 const StoreListScreen = () => {
   const {stores, isLoading, error, fetchStores, clearError} = useStoreStore();
@@ -80,9 +81,12 @@ const StoreListScreen = () => {
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Tiendas cercanas</Text>
             {location && (
-              <Text style={styles.locationText}>
-                {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
-              </Text>
+              <View style={styles.locationRow}>
+                <Icon name="location-on" size={14} color="#02A9AB" />
+                <Text style={styles.locationText}>
+                  {location.address ?? 'Obteniendo ubicación...'}
+                </Text>
+              </View>
             )}
             <Text style={styles.headerSubtitle}>
               {stores.length} tienda{stores.length !== 1 ? 's' : ''} encontrada
@@ -145,11 +149,16 @@ const styles = StyleSheet.create({
     color: '#666666',
     marginTop: 4,
   },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    marginTop: 2,
+    marginBottom: 4,
+  },
   locationText: {
     fontSize: 12,
     color: '#02A9AB',
-    marginTop: 2,
-    marginBottom: 4,
   },
   listContent: {
     paddingBottom: 24,

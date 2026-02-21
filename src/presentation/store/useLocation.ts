@@ -5,12 +5,27 @@ import Geolocation from '@react-native-community/geolocation';
 interface Location {
   latitude: number;
   longitude: number;
-  city?: string;
+  address?: string;
 }
 
 const useLocation = () => {
   const [location, setLocation] = useState<Location | null>(null);
   const [locationReady, setLocationReady] = useState(false);
+
+  const getAddress = async (latitude: number, longitude: number) => {
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
+        {headers: {'Accept-Language': 'es'}},
+      );
+      const data = await response.json();
+      const suburb = data.address?.suburb || data.address?.neighbourhood || '';
+      const city = data.address?.city || data.address?.town || data.address?.village || '';
+      return suburb && city ? `${suburb}, ${city}` : city || 'Ubicación encontrada';
+    } catch {
+      return null;
+    }
+  };
 
   useEffect(() => {
     const requestLocation = async () => {
@@ -25,9 +40,10 @@ const useLocation = () => {
       }
 
       Geolocation.getCurrentPosition(
-        position => {
+        async position => {
           const {latitude, longitude} = position.coords;
-          setLocation({latitude, longitude});
+          const address = await getAddress(latitude, longitude);
+          setLocation({latitude, longitude, address: address ?? undefined});
           setLocationReady(true);
         },
         () => {
