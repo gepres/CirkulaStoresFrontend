@@ -12,14 +12,20 @@ import {useStoreStore} from '../store/useStoreStore';
 import StoreCard from '../components/StoreCard';
 import ErrorView from '../components/ErrorView';
 import {Store} from '../../domain/entities/Store';
+import useLocation from '../store/useLocation';
 
 const StoreListScreen = () => {
   const {stores, isLoading, error, fetchStores, clearError} = useStoreStore();
+ const {location, locationReady} = useLocation();
 
-  // Al montar la pantalla
   useEffect(() => {
-    fetchStores();
-  }, [fetchStores]);
+    if (!locationReady) return;
+    if (location) {
+      fetchStores(location.latitude, location.longitude);
+    } else {
+      fetchStores();
+    }
+  }, [locationReady]);
 
   // limpia el error y vuelve a llamar a la API
   const handleRetry = () => {
@@ -73,6 +79,11 @@ const StoreListScreen = () => {
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={styles.headerTitle}>Tiendas cercanas</Text>
+            {location && (
+              <Text style={styles.locationText}>
+                {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)}
+              </Text>
+            )}
             <Text style={styles.headerSubtitle}>
               {stores.length} tienda{stores.length !== 1 ? 's' : ''} encontrada
               {stores.length !== 1 ? 's' : ''}
@@ -133,6 +144,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#666666',
     marginTop: 4,
+  },
+  locationText: {
+    fontSize: 12,
+    color: '#02A9AB',
+    marginTop: 2,
+    marginBottom: 4,
   },
   listContent: {
     paddingBottom: 24,
