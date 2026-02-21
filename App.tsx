@@ -21,7 +21,7 @@ function App(): React.JSX.Element {
           screenOptions={{
             headerStyle: {backgroundColor: '#02A9AB'},
             headerTintColor: 'white',
-            headerTitleStyle: {fontWeight: '700'},
+            headerTitleStyle: {fontWeight: '700', fontSize: 25},
             headerShadowVisible: false,
           }}>
           <Stack.Screen
@@ -29,6 +29,7 @@ function App(): React.JSX.Element {
             component={StoreListScreen}
             options={{
               title: 'Cirkula',
+              headerTitleAlign: 'center',
             }}
           />
         </Stack.Navigator>

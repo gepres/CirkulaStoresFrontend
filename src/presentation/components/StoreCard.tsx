@@ -1,43 +1,52 @@
 import React from 'react';
 import {View, Text, Image, StyleSheet} from 'react-native';
 import {Store} from '../../domain/entities/Store';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 interface Props {
   store: Store;
 }
 
 const StoreCard = ({store}: Props) => {
+
+  console.log(store.bannerUrl);
+  
   return (
     <View style={styles.card}>
       {/* Banner */}
-      {store.bannerUrl ? (
-        <Image
-          source={{uri: store.bannerUrl}}
-          style={styles.banner}
-          resizeMode="cover"
-        />
-      ) : (
-        <View style={styles.bannerPlaceholder} />
-      )}
-
-       <View style={[styles.badge, store.isOpen ? styles.badgeOpen : styles.badgeClosed]}>
-        <Text style={styles.badgeText}>
-          {store.isOpen ? '● Abierto' : '● Cerrado'}
-        </Text>
+       <View style={styles.bannerContainer}>
+        {store.bannerUrl ? (
+          <Image
+            source={{uri: store.bannerUrl}}
+            style={styles.banner}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.bannerPlaceholder} />
+        )}
+        <View style={[styles.badge, store.isOpen ? styles.badgeOpen : styles.badgeClosed]}>
+          <Text style={[styles.badgeText, store.isOpen && styles.badgeTextOpen]}>
+            {store.isOpen ? 'Abierto' : 'Cerrado'}
+          </Text>
+        </View>
       </View>
 
       <View style={styles.info}>
         {/* Nombre */}
         <Text style={styles.name}>{store.name}</Text>
 
-        <View style={styles.row}>
+       <View style={styles.row}>
+          <Icon name="place" size={14} color="#999999" />
           <Text style={styles.distance}>{store.distanceInKm} km</Text>
         </View>
 
         {/* Horario de la tienda */}
-        <Text style={styles.schedule}>
-          {store.openTime} - {store.closeTime}
-        </Text>
+        <View style={styles.row}>
+          <Icon name="schedule" size={14} color="#999999" />
+          <Text style={styles.schedule}>
+            {store.openTime} / {store.closeTime}
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -77,12 +86,13 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     marginBottom: 4,
+    gap: 4,
   },
   distance: {
     fontSize: 14,
-    color: '#666666',
+    color: '#999999',
   },
   badge: {
     position: 'absolute',
@@ -93,7 +103,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   badgeOpen: {
-    backgroundColor: '#E6F4EA',
+    backgroundColor: '#02A9AB',
   },
   badgeClosed: {
     backgroundColor: '#FCE8E6',
@@ -102,6 +112,9 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '600',
     color: '#1A1A1A',
+  },
+  badgeTextOpen: {
+    color: '#FFFFFF',
   },
   schedule: {
     fontSize: 12,
