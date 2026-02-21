@@ -1,97 +1,167 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Cirkula Stores
 
-# Getting Started
+App móvil para explorar tiendas cercanas a la ubicación del usuario, construida con React Native y TypeScript.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
 
-## Step 1: Start Metro
+## ¿Qué hace la app?
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- Solicita permiso de ubicación al usuario al iniciar
+- Detecta las coordenadas GPS y las convierte en una dirección legible (distrito y ciudad)
+- Consulta la API con la ubicación para obtener las tiendas más cercanas
+- Muestra cada tienda con imagen de banner, nombre, distancia, horario y estado (abierto/cerrado)
+- Si no hay permiso de ubicación, carga con coordenadas por defecto (Lima, Perú)
+- Permite refrescar la lista deslizando hacia abajo (pull to refresh)
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+---
 
-```sh
-# Using npm
+## Stack
+
+| Herramienta | Uso |
+|---|---|
+| React Native 0.84 | Framework mobile (Android / iOS) |
+| TypeScript 5.8 | Tipado estático |
+| Zustand | Estado global de la UI |
+| React Navigation 7 | Navegación entre pantallas |
+| Axios | Llamadas HTTP a la API |
+| react-native-vector-icons | Iconos (MaterialIcons) |
+| @react-native-community/geolocation | Ubicación del dispositivo |
+| OpenStreetMap Nominatim | Geocodificación inversa (coordenadas → dirección) |
+| react-native-config | Variables de entorno |
+
+---
+
+## Arquitectura
+
+El proyecto sigue una **arquitectura hexagonal** con separación clara de responsabilidades:
+
+```
+src/
+├── domain/
+│   ├── entities/
+│   │   └── Store.ts               # Interfaz de la entidad tienda
+│   └── repositories/
+│       └── IStoreRepository.ts    # Contrato del repositorio
+│
+├── application/
+│   └── usecases/
+│       └── GetStoresUseCase.ts    # Lógica de negocio
+│
+├── infrastructure/
+│   ├── config/
+│   │   └── env.ts                 # Variables de entorno
+│   └── repositories/
+│       └── StoreRepository.ts     # Implementación con Axios
+│
+└── presentation/
+    ├── screens/
+    │   └── StoreListScreen.tsx    # Pantalla principal
+    ├── components/
+    │   ├── StoreCard.tsx          # Tarjeta de cada tienda
+    │   └── ErrorView.tsx          # Vista de error con reintento
+    ├── hooks/
+    │   └── useLocation.ts         # Hook de geolocalización
+    └── store/
+        └── useStoreStore.ts       # Estado global con Zustand
+```
+
+---
+
+## Requisitos
+
+- Node >= 22.11.0
+- JDK 17
+- Android Studio con emulador configurado (o dispositivo físico con USB debugging)
+- Variables de entorno de React Native configuradas ([guía oficial](https://reactnative.dev/docs/set-up-your-environment))
+
+---
+
+## Instalación
+
+```bash
+# 1. Clonar el repositorio
+git clone <url-del-repo>
+cd cirkula
+
+# 2. Instalar dependencias
+npm install
+```
+
+---
+
+## Configuración
+
+Crea un archivo `.env` en la raíz del proyecto:
+
+```env
+API_BASE_URL=http://10.0.2.2:5050
+APP_ENV=development
+```
+
+> `10.0.2.2` es la IP del localhost visto desde el emulador de Android.
+> Si usas dispositivo físico, reemplázala por la IP local de tu máquina (ej: `192.168.1.x`).
+
+---
+
+## Correr la app
+
+```bash
+# Terminal 1 — iniciar Metro
 npm start
 
-# OR using Yarn
-yarn start
-```
-
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
-
-```sh
-# Using npm
+# Terminal 2 — compilar y correr en Android
 npm run android
-
-# OR using Yarn
-yarn android
 ```
 
-### iOS
+---
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+## API esperada
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+La app consume el siguiente endpoint:
 
-```sh
-bundle install
+```
+GET /api/stores?latitude=-12.0737&longitude=-77.0527
 ```
 
-Then, and every time you update your native dependencies, run:
+Respuesta esperada:
 
-```sh
-bundle exec pod install
+```json
+{
+  "stores": [
+    {
+      "id": 1,
+      "name": "Tienda Centro",
+      "bannerUrl": "https://...",
+      "latitude": -12.07,
+      "longitude": -77.05,
+      "openTime": "09:00",
+      "closeTime": "21:00",
+      "distanceInKm": 0.5,
+      "isOpen": true
+    }
+  ]
+}
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+> Las imágenes del banner deben estar en formato **PNG o JPG**. El formato SVG no es compatible con React Native Image de forma nativa.
 
-```sh
-# Using npm
-npm run ios
+---
 
-# OR using Yarn
-yarn ios
+## Permisos Android
+
+Declarados en `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+---
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Variables de entorno disponibles
 
-## Step 3: Modify your app
-
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+| Variable | Descripción | Default |
+|---|---|---|
+| `API_BASE_URL` | URL base de la API | `http://10.0.2.2:5050` |
+| `APP_ENV` | Entorno de ejecución | `development` |
